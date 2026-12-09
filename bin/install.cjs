@@ -15,8 +15,7 @@ const { download, freeDiskGB } = require('../lib/download.cjs');
 const { ask, close } = require('../lib/prompt.cjs');
 const { fmtGB, table } = require('../lib/util.cjs');
 
-const ROOT = path.join(__dirname, '..');
-const MODELS = path.join(ROOT, 'models');
+const MODELS = require('../lib/paths.cjs').modelsDir();
 
 function parseArgs(argv) {
   const a = { url: null, quant: null, ctx: null, prefer: 'balanced', yes: false, dryRun: false, verify: true, connections: undefined };
