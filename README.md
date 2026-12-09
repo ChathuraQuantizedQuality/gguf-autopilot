@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="gguf-autopilot" width="100%">
+  <img src="https://raw.githubusercontent.com/Chathura1990/gguf-autopilot/main/assets/banner.svg" alt="gguf-autopilot" width="100%">
 </p>
 
 # gguf-autopilot - automated GGUF model installer and runner
@@ -40,14 +40,40 @@ Give it a **Hugging Face** or **Ollama** model link. It checks your hardware, pi
 
 ## Quick start
 
+No clone needed. You need **Node.js 18.17+** ([nodejs.org](https://nodejs.org) or `brew install node`) and **llama.cpp**.
+
+**1. Install llama.cpp** (detected, never auto-installed)
+
 ```bash
-brew install llama.cpp            # Windows: winget install llama.cpp (or a CUDA build from GitHub releases)
-node bin/install.cjs              # asks for the model link, picks + downloads the right quant
-node bin/run.cjs                  # server + web UI on the first free port from 8033 (address printed at start)
-node bin/run.cjs --explain        # see every setting and why
-node bin/run.cjs --no-think       # faster replies from reasoning models
-node bin/run.cjs --cli            # or chat in the terminal
+brew install llama.cpp            # macOS / Linux (Homebrew)
+winget install llama.cpp          # Windows (or a CUDA build from GitHub releases)
 ```
+
+**2. Install gguf-autopilot** (pick one)
+
+```bash
+npm install -g gguf-autopilot                                # from npm
+npm install -g github:Chathura1990/gguf-autopilot            # or straight from GitHub
+npx -p gguf-autopilot gguf-install                           # or run once, nothing installed
+```
+
+This gives you two commands: `gguf-install` and `gguf-run`. Update later with `npm update -g gguf-autopilot`; remove with `npm uninstall -g gguf-autopilot`.
+
+**3. Install a model, then run it**
+
+```bash
+gguf-install                      # asks for the model link, picks + downloads the right quant
+gguf-run                          # server + web UI on the first free port from 8033 (address printed at start)
+gguf-run --explain                # see every setting and why
+gguf-run --no-think               # faster replies from reasoning models
+gguf-run --cli                    # or chat in the terminal
+```
+
+Or pass the link directly: `gguf-install https://huggingface.co/unsloth/Qwen3-8B-GGUF`. Gated Hugging Face models need `export HF_TOKEN=hf_...` first.
+
+Models are stored in `~/.local/share/gguf-autopilot/models` (change with `GGUF_AUTOPILOT_MODELS`). Your settings live in `~/.config/gguf-autopilot/config.json`. Both survive upgrades.
+
+> **Working on the code?** Clone the repo and use `node bin/install.cjs` / `node bin/run.cjs` in place of `gguf-install` / `gguf-run`, or run `npm link` inside the clone.
 
 Open the address `run.cjs` prints (e.g. `http://127.0.0.1:8033`). Use `127.0.0.1`, not `localhost`: `localhost` may reach another app on the same port.
 
@@ -121,8 +147,8 @@ If the repo has a vision projector (mmproj), the installer explains what it is a
 Every run re-reads **the model** (GGUF header), **the computer** (CPU cores, RAM, GPU, memory budget) and **the installed llama.cpp** (`llama-server --help` and `--version`), then builds the fastest command that fits. Nothing is baked in at install time, so a new llama.cpp or gguf-autopilot release is picked up automatically.
 
 ```bash
-node bin/run.cjs --explain     # every setting, its value, why, and the exact flag, without starting
-node bin/run.cjs               # start (asks about vision if an mmproj is installed)
+gguf-run --explain     # every setting, its value, why, and the exact flag, without starting
+gguf-run               # start (asks about vision if an mmproj is installed)
 ```
 
 ### What is checked
@@ -157,7 +183,7 @@ A setting the installed build can't express is **skipped and listed** ("not in t
 
 ### Self-healing start-up
 
-If llama-server exits before the model is ready, `run.cjs` retries automatically: first **without speculative decoding**, then in **safe mode** (f16 KV, default attention), and tells you which flag to keep (`--spec=off` or `--safe`). The command that worked is saved to `models/<model>/last-run.json`.
+If llama-server exits before the model is ready, `run.cjs` retries automatically: first **without speculative decoding**, then in **safe mode** (f16 KV, default attention), and tells you which flag to keep (`--spec=off` or `--safe`). The command that worked is saved to `<models dir>/<model>/last-run.json`.
 
 ### After an update
 
@@ -172,7 +198,7 @@ When gguf-autopilot (e.g. `brew upgrade`) or llama.cpp changes the command, the 
 
 ### Your settings (survive upgrades)
 
-`node bin/run.cjs --init-config` creates `~/.config/gguf-autopilot/config.json` (or `$GGUF_AUTOPILOT_CONFIG`). Precedence: **auto plan < `settings` < `models.<slug>.settings` < command line**.
+`gguf-run --init-config` creates `~/.config/gguf-autopilot/config.json` (or `$GGUF_AUTOPILOT_CONFIG`). Precedence: **auto plan < `settings` < `models.<slug>.settings` < command line**.
 
 ```json
 {
@@ -225,7 +251,7 @@ When gguf-autopilot (e.g. `brew upgrade`) or llama.cpp changes the command, the 
 #### How to use it (llama.cpp web UI)
 
 ```bash
-node bin/run.cjs --no-think
+gguf-run --no-think
 ```
 
 When the model is ready, `run.cjs` prints a second address:
@@ -325,14 +351,14 @@ Fetching is automatic: any link in your latest message is read, even if you only
 | Step | What happens |
 |---|---|
 | Port | First free port from 8033 upward. "Free" = nothing answers on IPv4 or IPv6 **and** we can bind it (skips Docker etc.). A busy `--port=` is refused with a free alternative. |
-| Logs | Streamed live and saved to `models/<model>/server.log` |
+| Logs | Streamed live and saved to `<models dir>/<model>/server.log` |
 | Ready check | Waits for `/health`, sends a test chat (or embedding) request, prints **✔ Ready** with the URL |
 
 ### For maintainers: new llama.cpp release
 
 ```bash
 brew upgrade llama.cpp
-node bin/check-flags.cjs        # catalog vs installed build: ✔/✘ per setting + flags not used yet
+gguf-check-flags        # catalog vs installed build: ✔/✘ per setting + flags not used yet
 ```
 
 Flag spellings live in `config/llama-flags.json` (variants tried in order, matched against `--help`). Add a variant for renamed flags, a rule in `lib/tuning.cjs` for new decisions, bump the catalog `version`, add a test with a `--help` excerpt, release. Old llama.cpp builds keep working because older spellings stay as fallback variants.
@@ -340,7 +366,7 @@ Flag spellings live in `config/llama-flags.json` (variants tried in order, match
 ## 3. Download speed diagnostic
 
 ```bash
-node bin/diagnose-download.cjs owner/repo:QUANT [--mb=512]
+gguf-diagnose-download owner/repo:QUANT [--mb=512]
 ```
 
 Measures each layer separately: redirect chain, curl vs Node (1 connection), Node parallel (4/16 connections, 32/8 MB chunks), Node + disk writes, disk only. The summary converts each speed into minutes for the full file.
@@ -363,7 +389,7 @@ lib/download.cjs           curl / parallel Node downloader, progress bar, resume
 lib/llamacpp.cjs           finds llama.cpp binaries, version + --help, install hints
 lib/sources/               huggingface.cjs, ollama.cjs, index.cjs (link routing)
 test/run-tests.cjs         29 offline tests (npm test)
-models/                    downloads, model.json, last-run.json, server.log per model (git-ignored)
+(models dir)               ~/.local/share/gguf-autopilot/models (override: GGUF_AUTOPILOT_MODELS or GGUF_AUTOPILOT_HOME); downloads, model.json, last-run.json, server.log
 ```
 
 ## Known limits

@@ -98,7 +98,7 @@ async function parallelTest(label, url, headers, chunkSize, conns, sink) {
 
   // 5. Node parallel + positional disk writes (what the installer does)
   console.log('\n  [5] Node fetch, 16 conn × 32 MB, writing to disk like the installer');
-  const tmp = path.join(path.dirname(__dirname), 'models', '.diag.tmp');
+  const tmp = path.join(require('../lib/paths.cjs').modelsDir(), '.diag.tmp');
   fs.mkdirSync(path.dirname(tmp), { recursive: true });
   const fh = await fs.promises.open(tmp, 'w+');
   await fh.truncate(WINDOW);

@@ -19,7 +19,7 @@ const userconfig = require('../lib/userconfig.cjs');
 const { createProxy } = require('../lib/urlproxy.cjs');
 const { ask, close } = require('../lib/prompt.cjs');
 
-const MODELS = path.join(__dirname, '..', 'models');
+const MODELS = require('../lib/paths.cjs').modelsDir();
 const DEFAULT_PORT = 8033;
 const argv = process.argv.slice(2);
 const dd = argv.indexOf('--');

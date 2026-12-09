@@ -2,15 +2,46 @@
   "name": "gguf-autopilot",
   "version": "0.1.0",
   "description": "Paste a Hugging Face or Ollama model link; detects your hardware, picks the right GGUF quantization, downloads it and runs it with llama.cpp.",
+  "keywords": [
+    "gguf",
+    "llama.cpp",
+    "llm",
+    "huggingface",
+    "ollama",
+    "quantization"
+  ],
+  "author": "Chathura Rajapakse",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Chathura1990/gguf-autopilot.git"
+  },
+  "homepage": "https://github.com/Chathura1990/gguf-autopilot#readme",
+  "bugs": {
+    "url": "https://github.com/Chathura1990/gguf-autopilot/issues"
+  },
   "license": "MIT",
   "type": "commonjs",
-  "bin": { "gguf-install": "bin/install.cjs", "gguf-run": "bin/run.cjs" },
+  "bin": {
+    "gguf-install": "bin/install.cjs",
+    "gguf-run": "bin/run.cjs",
+    "gguf-check-flags": "bin/check-flags.cjs",
+    "gguf-diagnose-download": "bin/diagnose-download.cjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "config",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "install-model": "node bin/install.cjs",
     "run": "node bin/run.cjs --no-think",
     "test": "node test/run-tests.cjs",
     "explain": "node bin/run.cjs --explain"
   },
-  "engines": { "node": ">=18.17" },
+  "engines": {
+    "node": ">=18.17"
+  },
   "dependencies": {}
 }
