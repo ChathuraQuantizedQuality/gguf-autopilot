@@ -1,6 +1,6 @@
 {
   "name": "gguf-autopilot",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Paste a Hugging Face or Ollama model link; detects your hardware, picks the right GGUF quantization, downloads it and runs it with llama.cpp.",
   "keywords": [
     "gguf",
